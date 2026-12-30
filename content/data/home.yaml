@@ -1,0 +1,27 @@
+# The home page text. The game panels and the timeline come from the game
+# pages (content/pages, template: game); the news cards from content/posts.
+
+eyebrow: Signal House · Transmitting
+title: ChaosCore            # alt text of the big wordmark
+# HTML: may contain <strong>.
+lede: ChaosCore builds multiplayer games in Godot. Explore <strong>ChaosCore Arena</strong> and <strong>Hide and Seek</strong>, born from the studio’s Doom multiplayer maps and mods.
+actions:                    # buttons under the lede; the first is the bright one
+  - label: Now in development
+    url: /#now
+  - label: Studio history
+    url: /#history
+readouts:                   # the label/value row under the buttons
+  - label: Since
+    value: "2009"
+  - label: Cacowards
+    value: "2015"
+  - label: Doom HNS
+    value: 32 slots
+
+now_kicker: Now transmitting
+now_title: In development
+history_kicker: Archive
+history_title: History
+history_lede: ChaosCore’s first flag runs took place in Doom II in 2009. Between the two ChaosCoreCTF releases, the team launched Hide and Seek.
+news_kicker: Dispatches
+news_title: News

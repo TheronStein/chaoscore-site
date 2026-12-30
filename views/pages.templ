@@ -1,0 +1,222 @@
+// views/pages.templ
+// System: chaoscore-site
+// Pages at /{slug}: one layout per Page.Template (game, article, info, gallery), and the 404 page.
+package views
+
+import (
+	"chaoscore-site/internal/content"
+	"chaoscore-site/internal/assets"
+)
+
+// PageView renders p with the layout its Template names. games feeds the
+// previous/next links on game pages. Unknown templates fall back to article.
+templ PageView(sh Shell, p content.Page, games []content.Page) {
+	switch {
+		case p.Template == content.TemplateGame && p.Game != nil:
+			@gamePage(sh, p, games)
+		case p.Template == content.TemplateInfo:
+			@infoPage(sh, p)
+		case p.Template == content.TemplateGallery:
+			@galleryPage(sh, p)
+		default:
+			@articlePage(sh, p)
+	}
+}
+
+func pageMeta(sh Shell, p content.Page, section string) Meta {
+	return Meta{Title: p.Title + " · " + sh.Site.Name, Description: p.Summary, Section: section}
+}
+
+// gamePage: hero band, cover, body, quote, plan, gallery, spec sheet, link buttons.
+templ gamePage(sh Shell, p content.Page, games []content.Page) {
+	{{ g := p.Game }}
+	@Layout(sh, Meta{Title: p.Title + " (" + g.Year + ") · " + sh.Site.Name, Description: p.Summary, Section: "/projects"}) {
+		<article class="project">
+			<header class={ "project__hero", templ.KV("project__hero--plan", g.Plan.Src != "") }>
+				if g.Plan.Src != "" {
+					<img class="project__plan" src={ assets.URL(g.Plan.Src) } alt="" width={ itoa(g.Plan.Width) } height={ itoa(g.Plan.Height) } aria-hidden="true"/>
+				} else if p.Hero.Src != "" {
+					<img class="project__backdrop" src={ assets.URL(p.Hero.Src) } alt="" width={ itoa(p.Hero.Width) } height={ itoa(p.Hero.Height) } aria-hidden="true"/>
+				}
+				<div class="project__hero-inner">
+					<nav class="crumbs" aria-label="Breadcrumb">
+						<a href="/projects">{ sh.Site.Projects.Title }</a>
+						<span aria-hidden="true">/</span>
+						<span aria-current="page">{ p.Title }</span>
+					</nav>
+					@gameChips(p)
+					<h1 class="project__title">{ p.Title }</h1>
+					<p class="project__tagline">{ p.Tagline }</p>
+					@trailerLink(g.Trailer)
+					if g.Award != nil {
+						@awardBadge(*g.Award)
+					}
+				</div>
+			</header>
+			<div class="project__grid">
+				<div class="project__main">
+					if p.Hero.Src != "" {
+						@figure(p.Hero, "eager")
+					}
+					<p class="lede">{ p.Summary }</p>
+					<div class="prose">
+						@templ.Raw(p.BodyHTML)
+					</div>
+					if g.Quote != nil {
+						<figure class="quote panel">
+							<blockquote cite={ g.Quote.Source.URL }>
+								<p>{ g.Quote.Text }</p>
+							</blockquote>
+							<figcaption>
+								{ g.Quote.Author },
+								<a href={ templ.SafeURL(g.Quote.Source.URL) } rel="noopener" hx-boost="false">{ g.Quote.Source.Label }</a>
+							</figcaption>
+						</figure>
+					}
+					if g.Plan.Src != "" {
+						<figure class="plan panel">
+							<img src={ assets.URL(g.Plan.Src) } alt={ g.Plan.Alt } width={ itoa(g.Plan.Width) } height={ itoa(g.Plan.Height) } loading="lazy" decoding="async"/>
+							<figcaption class="caption-bar">{ g.Plan.Caption }</figcaption>
+						</figure>
+					}
+					if len(p.Gallery) > 0 {
+						<h2 class="subhead">Gallery</h2>
+						@gallery(p.Gallery)
+					}
+				</div>
+				<aside class="project__side" aria-label="Project details">
+					<div class="spec panel">
+						<h2 class="spec__title">Spec sheet</h2>
+						@facts(g.Facts)
+						@linkButtons(p.Links, true)
+					</div>
+				</aside>
+			</div>
+			@pager(p, games)
+		</article>
+	}
+}
+
+// articlePage: long-form text under a hero band.
+templ articlePage(sh Shell, p content.Page) {
+	@Layout(sh, pageMeta(sh, p, "/"+p.Slug)) {
+		<article class="article">
+			@heroBand(p)
+			<div class="article__body">
+				<p class="lede">{ p.Summary }</p>
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+				@linkButtons(p.Links, true)
+			</div>
+		</article>
+	}
+}
+
+// infoPage: a short page beside its picture.
+templ infoPage(sh Shell, p content.Page) {
+	@Layout(sh, pageMeta(sh, p, "/"+p.Slug)) {
+		@pageHead("i", p.Tagline, p.Title, "")
+		<section class="section info">
+			<div class="info__text">
+				<p class="lede">{ p.Summary }</p>
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+				@linkButtons(p.Links, true)
+			</div>
+			if p.Hero.Src != "" {
+				<div class="info__media">
+					@figure(p.Hero, "eager")
+				</div>
+			}
+		</section>
+	}
+}
+
+// galleryPage: an image grid.
+templ galleryPage(sh Shell, p content.Page) {
+	@Layout(sh, pageMeta(sh, p, "/"+p.Slug)) {
+		@pageHead("▦", p.Tagline, p.Title, p.Summary)
+		<section class="section">
+			if p.BodyHTML != "" {
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+			}
+			@gallery(p.Gallery)
+			@linkButtons(p.Links, false)
+		</section>
+	}
+}
+
+// heroBand is a full-width hero image with the page title over it.
+templ heroBand(p content.Page) {
+	<header class={ "band", templ.KV("band--image", p.Hero.Src != "") }>
+		if p.Hero.Src != "" {
+			<img class="band__img" src={ assets.URL(p.Hero.Src) } alt="" width={ itoa(p.Hero.Width) } height={ itoa(p.Hero.Height) } aria-hidden="true"/>
+		}
+		<div class="band__inner">
+			if p.Tagline != "" {
+				<p class="kicker"><span>{ "//" }</span>{ p.Tagline }</p>
+			}
+			<h1 class="band__title">{ p.Title }</h1>
+		</div>
+	</header>
+}
+
+// gallery is a grid of captioned images.
+templ gallery(imgs []content.Image) {
+	<ul class="gallery">
+		for _, img := range imgs {
+			<li>
+				@figure(img, "lazy")
+			</li>
+		}
+	</ul>
+}
+
+// pager links to the neighbouring games in display order.
+templ pager(p content.Page, games []content.Page) {
+	{{ prev, next := neighbours(p, games) }}
+	<nav class="pager" aria-label="More projects">
+		if prev != nil {
+			<a class="pager__link pager__link--prev" href={ pageURL(*prev) }>
+				<span class="pager__dir">Previous</span>
+				<span class="pager__name">{ prev.Title } <small>{ prev.Game.Year }</small></span>
+			</a>
+		} else {
+			<span></span>
+		}
+		if next != nil {
+			<a class="pager__link pager__link--next" href={ pageURL(*next) }>
+				<span class="pager__dir">Next</span>
+				<span class="pager__name">{ next.Title } <small>{ next.Game.Year }</small></span>
+			</a>
+		}
+	</nav>
+}
+
+// NotFound is served with status 404 for unknown paths.
+templ NotFound(sh Shell) {
+	{{ nf := sh.Site.NotFound }}
+	@Layout(sh, Meta{Title: nf.Title + " · " + sh.Site.Name, Description: nf.Description}) {
+		<section class="lost">
+			<img class="lost__mark" src={ assets.URL("/static/img/emblem-holo.svg") } alt="" width="200" height="200"/>
+			<p class="kicker"><span>404</span>{ nf.Kicker }</p>
+			<h1>{ nf.Title }</h1>
+			<p>{ nf.Text }</p>
+			<p><a class="btn btn--primary" href="/">{ nf.Button }</a></p>
+		</section>
+	}
+}
+
+// trailerLink goes directly to the player on the game's own site.
+templ trailerLink(link *content.Link) {
+	if link != nil {
+		<a class="trailer-link" href={ templ.URL(link.URL) } hx-boost="false" rel="noopener">
+			<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 1 15 8 3 15Z"></path></svg>
+			{ link.Label }
+		</a>
+	}
+}

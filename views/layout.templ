@@ -1,0 +1,100 @@
+// views/layout.templ
+// System: chaoscore-site
+// Page shell shared by every page: head and social metadata, nav built from content, footer, htmx.
+package views
+
+import (
+	"chaoscore-site/internal/content"
+	"chaoscore-site/internal/assets"
+)
+
+// Meta describes one page for the <head> and the nav.
+type Meta struct {
+	Title       string // full <title>
+	Description string
+	Section     string // href of the nav item to mark current, e.g. "/projects"
+}
+
+// Shell is the site-wide data every page needs: settings and the nav.
+type Shell struct {
+	Site content.Site
+	Nav  []content.NavItem
+}
+
+func ariaCurrent(item content.NavItem, section string) string {
+	if section != "" && item.Href == section {
+		return "page"
+	}
+	return "false"
+}
+
+// Layout wraps a page body. hx-boost turns same-site links into htmx swaps.
+templ Layout(sh Shell, m Meta) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ m.Title }</title>
+			<meta name="description" content={ m.Description }/>
+			<meta name="theme-color" content="#05070d"/>
+			<meta name="color-scheme" content="dark"/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ sh.Site.Name }/>
+			<meta property="og:title" content={ m.Title }/>
+			<meta property="og:description" content={ m.Description }/>
+			<meta property="og:image" content={ assets.URL("/static/img/og.jpg") }/>
+			<meta name="twitter:card" content="summary_large_image"/>
+			<link rel="icon" href={ assets.URL("/static/img/emblem.svg") } type="image/svg+xml"/>
+			<link rel="icon" href={ assets.URL("/static/img/favicon-32.png") } sizes="32x32" type="image/png"/>
+			<link rel="apple-touch-icon" href={ assets.URL("/static/img/apple-touch-icon.png") }/>
+			<link rel="preload" href={ assets.URL("/static/fonts/Audiowide-Regular.woff2") } as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href={ assets.URL("/static/fonts/BarlowCondensed-Bold.woff2") } as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href={ assets.URL("/static/style.css") }/>
+			<script src={ assets.URL("/static/htmx.min.js") } defer></script>
+			<script src={ assets.URL("/static/js/hologram.js") } defer></script>
+		</head>
+		<body hx-boost="true">
+			<a class="skip" href="#main">Skip to content</a>
+			<header class="masthead">
+				<div class="masthead__inner">
+					<a class="brand" href="/" aria-label={ sh.Site.Name + " home" }>
+						<img class="brand__mark" src={ assets.URL("/static/img/emblem.svg") } alt="" width="36" height="36"/>
+						<img class="brand__word" src={ assets.URL("/static/img/wordmark.svg") } alt="" width="148" height="23"/>
+					</a>
+					<nav class="nav" aria-label="Main">
+						<ul>
+							for _, item := range sh.Nav {
+								<li><a href={ templ.SafeURL(item.Href) } aria-current={ ariaCurrent(item, m.Section) }>{ item.Label }</a></li>
+							}
+						</ul>
+					</nav>
+				</div>
+			</header>
+			<main id="main" tabindex="-1">
+				{ children... }
+			</main>
+			<footer class="footer">
+				<div class="footer__inner">
+					<div class="footer__brand">
+						<img src={ assets.URL("/static/img/emblem.svg") } alt="" width="44" height="44"/>
+						<div>
+							<p class="footer__name">{ sh.Site.Name }</p>
+							<p class="footer__tag">{ sh.Site.Tagline }</p>
+						</div>
+					</div>
+					<nav aria-label="Footer">
+						<ul class="footer__links">
+							for _, item := range sh.Nav {
+								<li><a href={ templ.SafeURL(item.Href) }>{ item.Label }</a></li>
+							}
+						</ul>
+					</nav>
+					<p class="footer__fine">
+						@templ.Raw(sh.Site.FooterNoteHTML)
+					</p>
+				</div>
+			</footer>
+		</body>
+	</html>
+}

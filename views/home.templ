@@ -1,0 +1,151 @@
+// views/home.templ
+// System: chaoscore-site
+// Home page: hologram hero, the games in development, the history timeline and the latest news.
+package views
+
+import (
+	"chaoscore-site/internal/content"
+	"chaoscore-site/internal/assets"
+)
+
+// Home is the landing page. All text comes from sh.Site.Home and the content slices.
+templ Home(sh Shell, current, history []content.Page, news []content.Post) {
+	{{ h := sh.Site.Home }}
+	@Layout(sh, Meta{Title: sh.Site.Name + " · " + sh.Site.Tagline, Description: sh.Site.Description}) {
+		<section class="hero" aria-labelledby="hero-title">
+			<div class="hero__inner">
+				<div class="hero__copy">
+					<p class="eyebrow"><span class="pulse" aria-hidden="true"></span>{ h.Eyebrow }</p>
+					<h1 id="hero-title" class="hero__title">
+						<img src={ assets.URL("/static/img/wordmark.svg") } alt={ h.Title } width="476" height="74"/>
+					</h1>
+					<p class="hero__lede">
+						@templ.Raw(h.LedeHTML)
+					</p>
+					<div class="hero__actions">
+						for i, l := range h.Actions {
+							@linkButton(l, i == 0)
+						}
+					</div>
+					@readout(h.Readouts)
+				</div>
+				<div class="hero__stage">
+					@Hologram()
+				</div>
+			</div>
+		</section>
+		if len(current) > 0 {
+			<section id="now" class="section now" aria-labelledby="now-title">
+				@sectionHead("01", h.NowKicker, h.NowTitle, "", "now-title")
+				for _, p := range current {
+					@feature(p)
+				}
+			</section>
+		}
+		if len(history) > 0 {
+			<section id="history" class="section history" aria-labelledby="history-title">
+				@sectionHead("02", h.HistoryKicker, h.HistoryTitle, h.HistoryLede, "history-title")
+				<ol class="timeline">
+					for _, p := range history {
+						<li class="timeline__item">
+							@historyEntry(p)
+						</li>
+					}
+				</ol>
+			</section>
+		}
+		if len(news) > 0 {
+			<section id="news" class="section" aria-labelledby="news-title">
+				@sectionHead("03", h.NewsKicker, h.NewsTitle, "", "news-title")
+				<ul class="cards cards--news">
+					for _, p := range news {
+						<li>
+							@postCard(p)
+						</li>
+					}
+				</ul>
+				<p class="section__more"><a class="more" href="/news">All news</a></p>
+			</section>
+		}
+	}
+}
+
+// sectionHead is a numbered section heading.
+templ sectionHead(num, kicker, title, lede, id string) {
+	<div class="section__head">
+		<p class="kicker"><span>{ num }</span>{ kicker }</p>
+		<h2 id={ id }>{ title }</h2>
+		if lede != "" {
+			<p class="section__lede">{ lede }</p>
+		}
+	</div>
+}
+
+// readout is the row of label/value cells under the hero copy.
+templ readout(fs []content.Fact) {
+	if len(fs) > 0 {
+		<dl class="readout">
+			for _, f := range fs {
+				<div><dt>{ f.Label }</dt><dd>{ f.Value }</dd></div>
+			}
+		</dl>
+	}
+}
+
+// feature is the large panel for a game in development.
+templ feature(p content.Page) {
+	<article class="feature panel">
+		<div class="feature__visual">
+			<div class="feature__cover">
+				<a class="feature__media" href={ pageURL(p) } tabindex="-1" aria-hidden="true">
+					@picture(p.Hero, "eager")
+				</a>
+				@trailerLink(p.Game.Trailer)
+			</div>
+			@readout(p.Game.Facts)
+		</div>
+		<div class="feature__body">
+			@gameChips(p)
+			<h3 class="feature__title"><a href={ pageURL(p) }>{ p.Title }</a></h3>
+			<p class="feature__tagline">{ p.Tagline }</p>
+			<p>{ p.Summary }</p>
+			<div class="feature__actions">
+				for i, l := range p.Links {
+					@linkButton(l, i == 0)
+				}
+			</div>
+			<a class="more" href={ pageURL(p) }>Project page<span class="visually-hidden">{ " for " + p.Title }</span></a>
+		</div>
+	</article>
+}
+
+// historyEntry is one released game on the timeline.
+templ historyEntry(p content.Page) {
+	<article class="entry panel">
+		<p class="entry__year" aria-hidden="true">{ p.Game.Year }</p>
+		if p.Hero.Src != "" {
+			<a class="entry__media" href={ pageURL(p) } tabindex="-1" aria-hidden="true">
+				@picture(p.Hero, "lazy")
+				if p.Hero.Caption != "" {
+					<span class="caption-bar">{ p.Hero.Caption }</span>
+				}
+			</a>
+		}
+		<div class="entry__body">
+			@gameChips(p)
+			<h3 class="entry__title"><a href={ pageURL(p) }>{ p.Title }</a></h3>
+			<p class="entry__tagline">{ p.Tagline }</p>
+			<p>{ p.Summary }</p>
+			if p.Game.Award != nil {
+				@awardBadge(*p.Game.Award)
+			}
+			if p.Game.Stat != nil {
+				<p class="stat">
+					<span class="stat__num">{ p.Game.Stat.Value }</span>
+					<span class="stat__note">{ p.Game.Stat.Note }</span>
+				</p>
+			}
+			<p><a class="more" href={ pageURL(p) }>Read more<span class="visually-hidden"> about { p.Title } ({ p.Game.Year })</span></a></p>
+		</div>
+	</article>
+}

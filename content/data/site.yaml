@@ -1,0 +1,51 @@
+# Site-wide settings. See content/README.md for every field.
+
+name: ChaosCore
+tagline: Game and mod studio
+description: "Explore ChaosCore Arena and Hide and Seek, and trace the studio’s Doom maps from ChaosCoreCTF in 2009 to the Cacoward-winning ChaosCoreCTF II in 2015."
+
+# The Hide and Seek site. Content links to it as {{hns_url}}; the HNS_URL
+# environment variable overrides it at start. This is the local preview:
+# change it to the real domain before deploying.
+hns_url: http://127.0.0.1:8291
+arena_url: http://127.0.0.1:8093
+
+# Fixed header/footer nav entries. Pages with `nav: true` join them, all
+# sorted by order.
+nav:
+  - label: Projects
+    href: /projects
+    order: 10
+  - label: News
+    href: /news
+    order: 30
+
+# HTML. Footer fine print.
+footer_note: 'Audiowide, Russo One and Barlow Condensed use the <a href="/static/fonts/OFL.txt" hx-boost="false">SIL Open Font License</a>. The 2009 title screen and map views come from <a href="https://www.wad-archive.com/wad/ab06ad04eb3e925b0fc71ca502f0e541aedb28ed" hx-boost="false">Wad Archive</a>. Later Doom views use Ultimate Doom Builder.'
+
+# Title band of /projects.
+projects:
+  number: "00"
+  kicker: Index
+  title: Projects
+  lede: Games in development and the Doom work that came before them.
+  description: "Every ChaosCore project: games in development and released Doom mods."
+
+# Title band of /news.
+news:
+  number: "03"
+  kicker: Dispatches
+  title: News
+  lede: Updates from the studio.
+  description: News from ChaosCore.
+
+# The page for addresses that do not exist.
+not_found:
+  kicker: No carrier
+  title: Signal lost
+  text: There is nothing at this address.
+  button: Back to the home page
+  description: This page does not exist.
+
+# HTML. Shown at the top of posts marked `placeholder: true`.
+placeholder_notice: "<strong>Placeholder.</strong> This post is sample content that shows the news layout. It is not a real announcement."

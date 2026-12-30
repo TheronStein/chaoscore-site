@@ -1,0 +1,69 @@
+// views/hologram.templ
+// System: chaoscore-site
+// The Signal House hologram: transmitter rig (SVG), static emblem fallback and the WebGL canvas.
+package views
+
+import "chaoscore-site/internal/assets"
+
+// Hologram is the home page centrepiece. static/js/hologram.js draws the
+// animated emblem into the canvas and adds .holo--live; until then (or without
+// WebGL/JS) the static emblem shows.
+templ Hologram() {
+	<div class="holo" data-hologram data-texture={ assets.URL("/static/img/emblem-512.webp") } role="img" aria-label="The ChaosCore emblem projected as a blue hologram inside a transmitter ring, above a glowing emission table">
+		<div class="holo__glow" aria-hidden="true"></div>
+		<svg class="holo__rig holo__rig--back" viewBox="0 0 1000 1050" aria-hidden="true" focusable="false">
+			<defs>
+				<linearGradient id="holo-cone" x1="0" y1="1" x2="0" y2="0">
+					<stop offset="0" stop-color="#27dbff" stop-opacity=".34"></stop>
+					<stop offset=".55" stop-color="#1aa6ff" stop-opacity=".09"></stop>
+					<stop offset="1" stop-color="#1aa6ff" stop-opacity="0"></stop>
+				</linearGradient>
+				<linearGradient id="holo-plinth" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="#16263a"></stop>
+					<stop offset="1" stop-color="#070b13"></stop>
+				</linearGradient>
+				<radialGradient id="holo-floor" cx=".5" cy=".5" r=".5">
+					<stop offset="0" stop-color="#27dbff" stop-opacity=".42"></stop>
+					<stop offset="1" stop-color="#27dbff" stop-opacity="0"></stop>
+				</radialGradient>
+			</defs>
+			<ellipse cx="500" cy={ rigNum(rigTableY + 70) } rx="330" ry="60" fill="url(#holo-floor)"></ellipse>
+			<path d={ "M372 " + rigNum(rigTableY) + "L628 " + rigNum(rigTableY) + "L790 150L210 150Z" } fill="url(#holo-cone)"></path>
+			<g class="holo__ring" fill="none" stroke-linecap="round">
+				<path d={ rigArcs } stroke="#27dbff" stroke-width="13" stroke-opacity=".35"></path>
+				<path d={ rigArcs } stroke="#bff6ff" stroke-width="4.5"></path>
+				<path d={ rigTicks } stroke="#ffc65c" stroke-width="4.5"></path>
+			</g>
+		</svg>
+		<svg class="holo__beams" viewBox="0 0 1000 1050" aria-hidden="true" focusable="false">
+			<g stroke="#8ff3ff" stroke-linecap="round">
+				<line class="beam beam--1" x1="452" y1={ rigNum(rigTableY - 6) } x2="430" y2="560" stroke-width="2.2"></line>
+				<line class="beam beam--2" x1="478" y1={ rigNum(rigTableY - 6) } x2="470" y2="600" stroke-width="1.6"></line>
+				<line class="beam beam--3" x1="500" y1={ rigNum(rigTableY - 6) } x2="500" y2="540" stroke-width="3"></line>
+				<line class="beam beam--2" x1="522" y1={ rigNum(rigTableY - 6) } x2="530" y2="600" stroke-width="1.6"></line>
+				<line class="beam beam--1" x1="548" y1={ rigNum(rigTableY - 6) } x2="570" y2="560" stroke-width="2.2"></line>
+			</g>
+		</svg>
+		<img class="holo__static" src={ assets.URL("/static/img/emblem-holo.svg") } alt="" width="512" height="512" aria-hidden="true"/>
+		<canvas class="holo__canvas" aria-hidden="true"></canvas>
+		<svg class="holo__rig holo__rig--front" viewBox="0 0 1000 1050" aria-hidden="true" focusable="false">
+			<g transform={ "translate(0 " + rigNum(rigTableY) + ")" }>
+				<path d="M310 0V54A190 46 0 0 0 690 54V0Z" fill="url(#holo-plinth)"></path>
+				<ellipse cx="500" cy="54" rx="190" ry="46" fill="none" stroke="#27dbff" stroke-opacity=".55" stroke-width="3"></ellipse>
+				<ellipse cx="500" cy="0" rx="190" ry="46" fill="#0c1726" stroke="#3a5876" stroke-width="2"></ellipse>
+				<ellipse class="holo__rim" cx="500" cy="22" rx="196" ry="47" fill="none" stroke="#5feaff" stroke-width="5"></ellipse>
+			</g>
+			<g fill="none" stroke-linecap="round">
+				<ellipse cx="500" cy={ rigNum(rigTableY) } rx={ rigNum(1.76 * rigUnit) } ry={ rigNum(1.76 * rigUnit * rigTilt) } stroke="#27dbff" stroke-width="7"></ellipse>
+				<ellipse cx="500" cy={ rigNum(rigTableY) } rx={ rigNum(0.98 * rigUnit) } ry={ rigNum(0.98 * rigUnit * rigTilt) } stroke="#f4fbff" stroke-width="3.5"></ellipse>
+				<path d={ rigSpokes } stroke="#ffc65c" stroke-width="3"></path>
+			</g>
+			<g class="holo__pucks" fill="#bff6ff">
+				<ellipse cx="380" cy={ rigNum(rigTableY + 52) } rx="18" ry="6"></ellipse>
+				<ellipse cx="450" cy={ rigNum(rigTableY + 64) } rx="22" ry="7"></ellipse>
+				<ellipse cx="550" cy={ rigNum(rigTableY + 64) } rx="22" ry="7"></ellipse>
+				<ellipse cx="620" cy={ rigNum(rigTableY + 52) } rx="18" ry="6"></ellipse>
+			</g>
+		</svg>
+	</div>
+}

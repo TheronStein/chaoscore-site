@@ -1,0 +1,10 @@
+.direnv/
+# templ watch mode's dev-only string files
+*_templ.txt
+# go build output
+/chaoscore-site
+# headless browser screenshots
+.shots/
+# content database, rebuilt from content/ at every start (anchored: content/data/ is source)
+/data/
+/result

@@ -1,0 +1,95 @@
+# Named images: any page or post can use one by writing its name, e.g.
+#   hero: hns-redlight
+#   gallery: [hns-star-maze, hns-orbital]
+# src is a file under static/ (/static/...) or content/media/ (/media/...).
+# width and height are read from the file; give them only for SVGs or
+# images on other sites.
+
+hns-title:
+  src: /static/img/hns-title.webp
+  alt: Hide and Seek logo above two hiders taking cover as seekers search a foundry at sunset.
+hns-redlight:
+  src: /static/img/hns-redlight.webp
+  alt: First-person view of a neon-lit street at dusk, with a glowing sign over a stairway, in the Hide and Seek remake.
+  caption: Hide and Seek · work in progress
+hns-star-maze:
+  src: /static/img/hns-star-maze.webp
+  alt: A carnival-style building under a pink sky, topped by a glowing star sign reading Star Maze.
+  caption: Star Maze
+hns-orbital:
+  src: /static/img/hns-orbital.webp
+  alt: A metal gantry labelled Shuttle 01 in front of a planet hanging in a bright sky.
+  caption: Shuttle gantry
+hns-menu:
+  src: /static/img/hns-multiplayer.webp
+  alt: "The multiplayer menu: a hider class on a rotating plinth, the class list, and host and join settings."
+  caption: Multiplayer menu
+hns-classes:
+  src: /static/img/hns-class-selection.webp
+  alt: The class selection screen showing the Teleporter class with its abilities listed.
+  caption: Class selection
+signal-house:
+  src: /static/img/hq-signal-house.webp
+  alt: The ChaosCore emblem projected as a blue hologram inside a ring of light, above a glowing table, in a steel hall.
+  caption: Signal House · Hide and Seek, Godot
+# Core CTF title screen and map views preserved by Wad Archive.
+ctf2009-title:
+  src: /static/img/ctf2009-title.png
+  alt: The 2009 Core CTF title screen, with two marines carrying the opposing flags beneath the logo.
+ctf2009-delta:
+  src: /static/img/ctf2009-map01.png
+  alt: Two lamps stand beside a doorway under a red ceiling in Data Core Delta.
+  caption: MAP01 · Data Core Delta
+ctf2009-plan:
+  src: /static/img/ctf2009-map01-plan.png
+  alt: The automap of Data Core Delta shows two bases in opposite corners and a pair of diagonal routes through midfield.
+  caption: MAP01 · Data Core Delta · 2009
+ctf2009-plan-b:
+  src: /static/img/ctf2009-map05.png
+  alt: A rocky passage opens onto a raised blue walkway in Plan B.
+  caption: MAP05 · Plan B
+ctf-courtyard:
+  src: /static/img/ctf-core30-courtyard.webp
+  alt: A grass courtyard with a torii gate, lanterns on stone pillars and raised wooden walkways, in a Doom capture-the-flag map.
+  caption: ChaosCoreCTF II · CORE30 · Sunrise
+ctf-emblem-hall:
+  src: /static/img/ctf-core35-emblem-hall.webp
+  alt: A riveted stone hall with the red ChaosCore sun emblem set into the floor.
+  caption: May 2015 · CORE35 · emblem hall
+ctf-water-cave:
+  src: /static/img/ctf-core35-water-cave.webp
+  alt: A rock cave cut by blue water channels, crossed by bridges and ledges.
+  caption: May 2015 · CORE35 · water caves
+ctf-midfield:
+  src: /static/img/ctf-core40-midfield.webp
+  alt: An open middle field of rock plateaus in front of a base, under an orange sky.
+  caption: May 2015 · CORE40 · midfield
+ctf-plan:
+  src: /static/img/ctf-core35-blueprint.webp
+  alt: "Top-down plan of map CORE35: two mirrored bases joined through a central pair of emblem rooms."
+  caption: May 2015 · CORE35 · plan view
+hns2010-city:
+  src: /static/img/hns2010-city-street.webp
+  alt: A city street with two parked cars between a glass office block, a brick terrace and a curved building, under an orange sky.
+  caption: Hide and Seek 2010 · HNS08 Capt.J3's City
+hns2010-graveyard:
+  src: /static/img/hns2010-graveyard.webp
+  alt: A graveyard of leaning headstones in front of a fenced brick building.
+  caption: HNS03 · December Everyday
+hns2010-petrified:
+  src: /static/img/hns2010-petrified-city.webp
+  alt: A walled stone town with water towers and shrubs under a starry red sky.
+  caption: HNS04 · Petrified City
+
+arena:
+  src: /static/img/arena.webp
+  alt: Blue and red fighters flank the ChaosCore Arena logo.
+  caption: ChaosCore Arena
+arena-league:
+  src: /static/img/arena-league.webp
+  alt: Two league fighters flank the Major League Chaos emblem.
+  caption: ChaosCore Arena · Major League Chaos
+arena-ctf09:
+  src: /static/img/arena-ctf09.webp
+  alt: A red spiral galaxy over the volcanic ridges of Obsidian Outpost.
+  caption: ChaosCore Arena · CTF09 · Obsidian Outpost
